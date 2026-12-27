@@ -1,0 +1,46 @@
+# Dependencies
+node_modules/
+functions/node_modules/
+
+# Build outputs
+build/
+dist/
+coverage/
+server.js
+functions/lib/
+
+# Environment variables & API keys (never commit secrets)
+.env
+.env.*
+!.env.example
+*.local
+
+# Firebase & Cloud credentials / API key configs
+firebase-applet-config.json
+*service-account*.json
+*serviceAccount*.json
+firebase-adminsdk-*.json
+google-services.json
+GoogleService-Info.plist
+.runtimeconfig.json
+
+# Certificates & private keys
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Hosting, IDE & CLI caches
+.vercel/
+.firebase/
+.aistudio/
+public/assets/aistudio/
+.eslintcache
+
+# Logs & OS files
+*.log
+firebase-debug*.log
+firestore-debug*.log
+ui-debug*.log
+.DS_Store
+Thumbs.db

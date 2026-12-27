@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RIVEN — Offline</title>
+    <meta name="theme-color" content="#0f6b5c" />
+    <style>
+      :root {
+        --bg: #f7f7f5;
+        --surface: #ffffff;
+        --border: #e3e3dc;
+        --text: #141715;
+        --muted: #6e7571;
+        --accent: #0f6b5c;
+        --accent-ink: #ffffff;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d0f0e;
+          --surface: #141816;
+          --border: #252b28;
+          --text: #f1f4f2;
+          --muted: #7f8984;
+          --accent: #34c79b;
+          --accent-ink: #051b15;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background: var(--bg);
+        color: var(--text);
+        font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      .card {
+        width: 100%;
+        max-width: 420px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 28px;
+        text-align: center;
+      }
+      .mark {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        margin: 0 auto 16px;
+        display: block;
+      }
+      h1 {
+        font-size: 18px;
+        margin: 0 0 8px;
+        letter-spacing: -0.01em;
+      }
+      p {
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--muted);
+        margin: 0 0 20px;
+      }
+      .note {
+        font-size: 12px;
+        text-align: left;
+        border-top: 1px solid var(--border);
+        padding-top: 16px;
+        margin-bottom: 20px;
+        color: var(--muted);
+      }
+      button {
+        appearance: none;
+        border: 0;
+        border-radius: 8px;
+        background: var(--accent);
+        color: var(--accent-ink);
+        font-size: 14px;
+        font-weight: 600;
+        padding: 10px 18px;
+        cursor: pointer;
+      }
+      button:hover { opacity: 0.92; }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <img class="mark" src="/icon.svg" alt="RIVEN" />
+      <h1>You are currently offline</h1>
+      <p>
+        RIVEN could not reach the network to load this page. Reconnect to sync messages,
+        communities, live rooms, and assistant features.
+      </p>
+      <div class="note">
+        Saved drafts and queued text messages stay securely stored on this device for your account
+        and will attempt to send when you reconnect.
+      </div>
+      <button type="button" onclick="window.location.reload()">Try again</button>
+    </main>
+  </body>
+</html>

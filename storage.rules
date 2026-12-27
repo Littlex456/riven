@@ -1,0 +1,169 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isVerifiedUser() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function canViewProfileMedia(userId) {
+      return request.auth != null && (
+        request.auth.uid == userId
+        || (
+          firestore.exists(/databases/ai-studio-riven-80efe1b3-0875-4df1-9e12-cc3a8131e69f/documents/users/$(userId))
+          && firestore.get(/databases/ai-studio-riven-80efe1b3-0875-4df1-9e12-cc3a8131e69f/documents/users/$(userId)).data.accountStatus == 'active'
+          && !firestore.exists(/databases/ai-studio-riven-80efe1b3-0875-4df1-9e12-cc3a8131e69f/documents/blocks/$(userId + '_' + request.auth.uid))
+          && !firestore.exists(/databases/ai-studio-riven-80efe1b3-0875-4df1-9e12-cc3a8131e69f/documents/blocks/$(request.auth.uid + '_' + userId))
+          && (
+            firestore.get(/databases/ai-studio-riven-80efe1b3-0875-4df1-9e12-cc3a8131e69f/documents/users/$(userId)).data.profileVisibility == 'everyone'
+            || (request.auth.uid < userId && firestore.exists(/databases/ai-studio-riven-80efe1b3-0875-4df1-9e12-cc3a8131e69f/documents/directPairs/$(request.auth.uid + '__' + userId)))
+            || (userId < request.auth.uid && firestore.exists(/databases/ai-studio-riven-80efe1b3-0875-4df1-9e12-cc3a8131e69f/documents/directPairs/$(userId + '__' + request.auth.uid)))
+          )
+        )
+      );
+    }
+
+    function isAllowedAttachmentMime() {
+      return request.resource != null && (
+        request.resource.contentType.matches('image/(png|jpeg|webp|gif)')
+        || request.resource.contentType.matches('video/(mp4|webm|quicktime)')
+        || request.resource.contentType.matches('audio/(webm|ogg|mp4|mpeg|wav|x-wav|flac|aac)')
+        || request.resource.contentType in [
+          'application/pdf',
+          'text/plain',
+          'text/csv',
+          'text/markdown',
+          'application/json',
+          'application/zip',
+          'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+        ]
+      );
+    }
+
+    function isFileMetadataOwner() {
+      return resource != null
+        && resource.metadata != null
+        && (
+          resource.metadata.ownerUid == request.auth.uid
+          || resource.metadata.uploaderUid == request.auth.uid
+        );
+    }
+
+    function isMemberOfCommunityIndex(momentData, idx) {
+      return momentData.audienceCommunityIds.size() > idx
+        && firestore.exists(/databases/ai-studio-riven-80efe1b3-0875-4df1-9e12-cc3a8131e69f/documents/communities/$(momentData.audienceCommunityIds[idx])/members/$(request.auth.uid));
+    }
+
+    // User profile avatars (<= 5 MB, image MIME types only, privacy-aware read, owner delete)
+    match /avatars/{userId}/{fileName} {
+      allow read: if canViewProfileMedia(userId);
+      allow create, update: if isVerifiedUser()
+        && request.auth.uid == userId
+        && request.resource != null
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(png|jpeg|webp|gif)');
+      allow delete: if isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    // User profile cover banners (<= 8 MB, image MIME types only, privacy-aware read, owner delete)
+    match /covers/{userId}/{fileName} {
+      allow read: if canViewProfileMedia(userId);
+      allow create, update: if isVerifiedUser()
+        && request.auth.uid == userId
+        && request.resource != null
+        && request.resource.size <= 8 * 1024 * 1024
+        && request.resource.contentType.matches('image/(png|jpeg|webp|gif)');
+      allow delete: if isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    // Private per-user custom chat atmosphere backgrounds (<= 5 MB, PNG/JPEG/WebP only, strictly owner-only)
+    match /chat-backgrounds/{userId}/{fileName} {
+      allow read, delete: if isVerifiedUser() && request.auth.uid == userId;
+      allow create, update: if isVerifiedUser()
+        && request.auth.uid == userId
+        && request.resource != null
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(png|jpeg|webp)');
+    }
+
+    // Conversation files gated by active Firestore conversation membership (<= 15 MB)
+    match /conversation-files/{conversationId}/{fileId}/{fileName} {
+      allow read: if isVerifiedUser()
+        && firestore.exists(/databases/ai-studio-riven-80efe1b3-0875-4df1-9e12-cc3a8131e69f/documents/conversationMembers/$(conversationId + '_' + request.auth.uid))
+        && firestore.get(/databases/ai-studio-riven-80efe1b3-0875-4df1-9e12-cc3a8131e69f/documents/conversationMembers/$(conversationId + '_' + request.auth.uid)).data.membershipStatus == 'active';
+      allow create, update: if isVerifiedUser()
+        && firestore.exists(/databases/ai-studio-riven-80efe1b3-0875-4df1-9e12-cc3a8131e69f/documents/conversationMembers/$(conversationId + '_' + request.auth.uid))
+        && firestore.get(/databases/ai-studio-riven-80efe1b3-0875-4df1-9e12-cc3a8131e69f/documents/conversationMembers/$(conversationId + '_' + request.auth.uid)).data.membershipStatus == 'active'
+        && request.resource != null
+        && request.resource.size <= 15 * 1024 * 1024
+        && isAllowedAttachmentMime();
+      allow delete: if isVerifiedUser()
+        && isFileMetadataOwner()
+        && firestore.exists(/databases/ai-studio-riven-80efe1b3-0875-4df1-9e12-cc3a8131e69f/documents/conversationMembers/$(conversationId + '_' + request.auth.uid));
+    }
+
+    // Community files gated by Firestore community membership (<= 15 MB)
+    match /community-files/{communityId}/{fileId}/{fileName} {
+      allow read: if isVerifiedUser()
+        && firestore.exists(/databases/ai-studio-riven-80efe1b3-0875-4df1-9e12-cc3a8131e69f/documents/communities/$(communityId)/members/$(request.auth.uid));
+      allow create, update: if isVerifiedUser()
+        && firestore.exists(/databases/ai-studio-riven-80efe1b3-0875-4df1-9e12-cc3a8131e69f/documents/communities/$(communityId)/members/$(request.auth.uid))
+        && request.resource != null
+        && request.resource.size <= 15 * 1024 * 1024
+        && isAllowedAttachmentMime();
+      allow delete: if isVerifiedUser()
+        && isFileMetadataOwner()
+        && firestore.exists(/databases/ai-studio-riven-80efe1b3-0875-4df1-9e12-cc3a8131e69f/documents/communities/$(communityId)/members/$(request.auth.uid));
+    }
+
+    // Temporary 24-hour Moment media (<= 25 MB, image or video only)
+    // Strictly isolated from permanent profile media and permanent chat attachments.
+    // Supports direct checks up to 3 community IDs; moments with more communities use /api/moments/:momentId/media.
+    match /moment-media/{ownerUid}/{momentId}/{fileName} {
+      allow create, update: if isVerifiedUser()
+        && request.auth.uid == ownerUid
+        && request.resource != null
+        && request.resource.size <= 25 * 1024 * 1024
+        && (
+          request.resource.contentType.matches('image/(png|jpeg|webp|gif)')
+          || request.resource.contentType.matches('video/(mp4|webm|quicktime)')
+        );
+      allow delete: if isVerifiedUser() && request.auth.uid == ownerUid;
+      allow read: if isVerifiedUser() && (
+        request.auth.uid == ownerUid
+        || (
+          firestore.exists(/databases/ai-studio-riven-80efe1b3-0875-4df1-9e12-cc3a8131e69f/documents/moments/$(momentId))
+          && firestore.get(/databases/ai-studio-riven-80efe1b3-0875-4df1-9e12-cc3a8131e69f/documents/moments/$(momentId)).data.ownerUid == ownerUid
+          && firestore.get(/databases/ai-studio-riven-80efe1b3-0875-4df1-9e12-cc3a8131e69f/documents/moments/$(momentId)).data.status == 'active'
+          && request.time < firestore.get(/databases/ai-studio-riven-80efe1b3-0875-4df1-9e12-cc3a8131e69f/documents/moments/$(momentId)).data.expiresAt
+          && !firestore.exists(/databases/ai-studio-riven-80efe1b3-0875-4df1-9e12-cc3a8131e69f/documents/blocks/$(ownerUid + '_' + request.auth.uid))
+          && !firestore.exists(/databases/ai-studio-riven-80efe1b3-0875-4df1-9e12-cc3a8131e69f/documents/blocks/$(request.auth.uid + '_' + ownerUid))
+          && (
+            (
+              firestore.get(/databases/ai-studio-riven-80efe1b3-0875-4df1-9e12-cc3a8131e69f/documents/moments/$(momentId)).data.audienceType == 'public'
+              && firestore.get(/databases/ai-studio-riven-80efe1b3-0875-4df1-9e12-cc3a8131e69f/documents/users/$(ownerUid)).data.profileVisibility == 'everyone'
+            )
+            || (
+              firestore.get(/databases/ai-studio-riven-80efe1b3-0875-4df1-9e12-cc3a8131e69f/documents/moments/$(momentId)).data.audienceType == 'custom'
+              && request.auth.uid in firestore.get(/databases/ai-studio-riven-80efe1b3-0875-4df1-9e12-cc3a8131e69f/documents/moments/$(momentId)).data.audienceUserIds
+            )
+            || (
+              firestore.get(/databases/ai-studio-riven-80efe1b3-0875-4df1-9e12-cc3a8131e69f/documents/moments/$(momentId)).data.audienceType == 'communities'
+              && (
+                isMemberOfCommunityIndex(firestore.get(/databases/ai-studio-riven-80efe1b3-0875-4df1-9e12-cc3a8131e69f/documents/moments/$(momentId)).data, 0)
+                || isMemberOfCommunityIndex(firestore.get(/databases/ai-studio-riven-80efe1b3-0875-4df1-9e12-cc3a8131e69f/documents/moments/$(momentId)).data, 1)
+                || isMemberOfCommunityIndex(firestore.get(/databases/ai-studio-riven-80efe1b3-0875-4df1-9e12-cc3a8131e69f/documents/moments/$(momentId)).data, 2)
+              )
+            )
+          )
+        )
+      );
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "presence": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || data.child('visibility').val() === 'everyone')",
+        ".write": "auth != null && auth.uid === $uid && auth.token.email_verified === true",
+        ".validate": "newData.hasChildren(['state', 'lastChanged', 'visibility']) && (newData.child('state').val() === 'online' || newData.child('state').val() === 'away' || newData.child('state').val() === 'dnd' || newData.child('state').val() === 'offline') && (newData.child('visibility').val() === 'everyone' || newData.child('visibility').val() === 'communities' || newData.child('visibility').val() === 'nobody')",
+        "connections": {
+          "$deviceId": {
+            ".write": "auth != null && auth.uid === $uid && auth.token.email_verified === true",
+            ".validate": "newData.hasChildren(['connectedAt', 'status']) && (newData.child('status').val() === 'online' || newData.child('status').val() === 'away' || newData.child('status').val() === 'dnd')"
+          }
+        }
+      }
+    },
+    "presencePrivate": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && auth.token.email_verified === true",
+        ".validate": "newData.hasChildren(['preferredStatus', 'updatedAt']) && (newData.child('preferredStatus').val() === 'online' || newData.child('preferredStatus').val() === 'away' || newData.child('preferredStatus').val() === 'dnd' || newData.child('preferredStatus').val() === 'invisible')"
+      }
+    },
+    "typing": {
+      "$conversationId": {
+        "$uid": {
+          ".read": "auth != null && auth.token.email_verified === true",
+          ".write": "auth != null && auth.uid === $uid && auth.token.email_verified === true",
+          ".validate": "newData.hasChildren(['typing', 'displayName', 'updatedAt']) && newData.child('typing').isBoolean() && newData.child('displayName').isString() && newData.child('displayName').val().length <= 60 && newData.child('updatedAt').isNumber()"
+        }
+      }
+    }
+  }
+}

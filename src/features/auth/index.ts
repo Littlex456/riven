@@ -1,0 +1,10 @@
+export { AuthShell } from './AuthShell';
+export { ProtectedRoute, PublicOnlyAuthRoute } from './RouteGuards';
+export { WelcomePage } from './WelcomePage';
+export { SignupPage } from './SignupPage';
+export { LoginPage } from './LoginPage';
+export { VerifyEmailPage } from './VerifyEmailPage';
+export { ForgotPasswordPage } from './ForgotPasswordPage';
+export { AuthActionPage } from './AuthActionPage';
+export { AccountStatusPage } from './AccountStatusPage';
+export { LegalDialog, type LegalDocumentType } from './LegalDialog';

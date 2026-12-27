@@ -1,0 +1,252 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  /* 60% Dominant Neutral Canvas (Alabaster Paper) */
+  --riven-bg-canvas: #f7f7f5;
+  --riven-bg-surface: #ffffff;
+  --riven-bg-subtle: #efefe9;
+  --riven-bg-hover: #e7e7e0;
+
+  /* 30% Structural Borders & Ink */
+  --riven-border: #e3e3dc;
+  --riven-border-strong: #c9c9bf;
+  --riven-text-primary: #141715;
+  --riven-text-secondary: #4a504d;
+  --riven-text-muted: #6e7571;
+
+  /* 10% Brand Accent (Deep Spruce Teal) */
+  --riven-accent: #0f6b5c;
+  --riven-accent-hover: #0a5448;
+  --riven-accent-soft: #e6f3f0;
+  --riven-accent-ink: #ffffff;
+
+  /* Semantic Status */
+  --riven-success: #15803d;
+  --riven-success-soft: #ecfdf3;
+  --riven-warning: #b45309;
+  --riven-warning-soft: #fffaeb;
+  --riven-danger: #b91c1c;
+  --riven-danger-soft: #fef2f2;
+
+  /* Elevation & Geometry */
+  --riven-shadow-sm: 0 1px 2px rgba(20, 23, 21, 0.04);
+  --riven-shadow-md: 0 10px 30px rgba(20, 23, 21, 0.08);
+  --riven-surface-glass: rgba(255, 255, 255, 0.78);
+  --riven-border-hairline: rgba(20, 23, 21, 0.07);
+  --riven-radius-sm: 0.5rem;
+  --riven-radius-md: 0.75rem;
+  --riven-radius-lg: 1rem;
+  --riven-radius-xl: 1.25rem;
+
+  color-scheme: light;
+}
+
+.dark {
+  /* 60% Dominant Neutral Canvas (Obsidian Graphite) */
+  --riven-bg-canvas: #0d0f0e;
+  --riven-bg-surface: #141816;
+  --riven-bg-subtle: #1b201e;
+  --riven-bg-hover: #232927;
+
+  /* 30% Structural Borders & Ink */
+  --riven-border: #252b28;
+  --riven-border-strong: #353e3a;
+  --riven-text-primary: #f1f4f2;
+  --riven-text-secondary: #adb6b1;
+  --riven-text-muted: #7f8984;
+
+  /* 10% Brand Accent (Luminous Sage-Teal) */
+  --riven-accent: #34c79b;
+  --riven-accent-hover: #53d6af;
+  --riven-accent-soft: #112a23;
+  --riven-accent-ink: #051b15;
+
+  /* Semantic Status */
+  --riven-success: #4ade80;
+  --riven-success-soft: #0d261a;
+  --riven-warning: #fbbf24;
+  --riven-warning-soft: #2b200d;
+  --riven-danger: #f87171;
+  --riven-danger-soft: #2c1417;
+
+  --riven-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --riven-shadow-md: 0 12px 32px rgba(0, 0, 0, 0.48);
+  --riven-surface-glass: rgba(20, 24, 22, 0.78);
+  --riven-border-hairline: rgba(255, 255, 255, 0.075);
+
+  color-scheme: dark;
+}
+
+/* Controlled Accent Color Palettes (Light & Dark accessible pairs) */
+:root[data-accent='ocean'] {
+  --riven-accent: #0b5d85;
+  --riven-accent-hover: #084868;
+  --riven-accent-soft: #e6f3f9;
+  --riven-accent-ink: #ffffff;
+}
+:root.dark[data-accent='ocean'] {
+  --riven-accent: #38bdf8;
+  --riven-accent-hover: #60cbff;
+  --riven-accent-soft: #0e2636;
+  --riven-accent-ink: #041824;
+}
+
+:root[data-accent='indigo'] {
+  --riven-accent: #3f47b8;
+  --riven-accent-hover: #323999;
+  --riven-accent-soft: #eceefe;
+  --riven-accent-ink: #ffffff;
+}
+:root.dark[data-accent='indigo'] {
+  --riven-accent: #818cf8;
+  --riven-accent-hover: #a0a9ff;
+  --riven-accent-soft: #1a1d3a;
+  --riven-accent-ink: #0b0e26;
+}
+
+:root[data-accent='amber'] {
+  --riven-accent: #9a4d09;
+  --riven-accent-hover: #7c3d06;
+  --riven-accent-soft: #fdf3e6;
+  --riven-accent-ink: #ffffff;
+}
+:root.dark[data-accent='amber'] {
+  --riven-accent: #f59e0b;
+  --riven-accent-hover: #fbbf24;
+  --riven-accent-soft: #2e200c;
+  --riven-accent-ink: #1f1302;
+}
+
+:root[data-accent='rose'] {
+  --riven-accent: #9f2a4d;
+  --riven-accent-hover: #821f3d;
+  --riven-accent-soft: #fbecef;
+  --riven-accent-ink: #ffffff;
+}
+:root.dark[data-accent='rose'] {
+  --riven-accent: #fb7185;
+  --riven-accent-hover: #fda4af;
+  --riven-accent-soft: #31141c;
+  --riven-accent-ink: #24070e;
+}
+
+@theme {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  overflow-x: clip;
+}
+
+body {
+  background-color: var(--riven-bg-canvas);
+  color: var(--riven-text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  text-wrap: balance;
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.overscroll-contain-y {
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.scroll-fade-r {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent 100%);
+}
+
+.scroll-fade-x {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 14px, #000 calc(100% - 24px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 14px, #000 calc(100% - 24px), transparent 100%);
+}
+
+@keyframes riven-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.riven-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--riven-bg-subtle) 25%,
+    var(--riven-bg-hover) 50%,
+    var(--riven-bg-subtle) 75%
+  );
+  background-size: 200% 100%;
+  animation: riven-shimmer 1.6s ease-in-out infinite;
+}
+
+@keyframes riven-atm-drift {
+  0%, 100% { transform: scale(1.04) translate3d(0%, 0%, 0); }
+  50% { transform: scale(1.08) translate3d(-1.5%, 1.2%, 0); }
+}
+
+@keyframes riven-atm-sweep {
+  0% { transform: translate3d(-35%, -10%, 0) rotate(12deg); opacity: 0.25; }
+  50% { transform: translate3d(35%, 8%, 0) rotate(12deg); opacity: 0.5; }
+  100% { transform: translate3d(-35%, -10%, 0) rotate(12deg); opacity: 0.25; }
+}
+
+@keyframes riven-atm-particle {
+  0%, 100% { transform: translate3d(0, 0, 0); opacity: 0.28; }
+  50% { transform: translate3d(8px, -18px, 0); opacity: 0.62; }
+}
+
+.riven-atm-drift {
+  animation: riven-atm-drift 22s ease-in-out infinite;
+}
+
+.riven-atm-sweep {
+  animation: riven-atm-sweep 18s ease-in-out infinite;
+}
+
+.riven-atm-particle {
+  animation: riven-atm-particle 11s ease-in-out infinite;
+}
+
+.riven-atm-paused,
+.riven-atm-paused * {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

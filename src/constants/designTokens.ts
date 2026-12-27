@@ -1,0 +1,62 @@
+export const DESIGN_TOKENS = {
+  brand: {
+    name: 'RIVEN',
+    tagline: 'More than messages. Conversations that remember.',
+  },
+  colors: {
+    light: {
+      canvas: '#f7f7f5',
+      surface: '#ffffff',
+      subtle: '#efefe9',
+      border: '#e3e3dc',
+      textPrimary: '#141715',
+      textSecondary: '#4a504d',
+      textMuted: '#6e7571',
+      accent: '#0f6b5c',
+      accentSoft: '#e6f3f0',
+    },
+    dark: {
+      canvas: '#0d0f0e',
+      surface: '#141816',
+      subtle: '#1b201e',
+      border: '#252b28',
+      textPrimary: '#f1f4f2',
+      textSecondary: '#adb6b1',
+      textMuted: '#7f8984',
+      accent: '#34c79b',
+      accentSoft: '#112a23',
+    },
+  },
+  typography: {
+    displayFont: 'Plus Jakarta Sans',
+    bodyFont: 'DM Sans',
+    monoFont: 'JetBrains Mono',
+    scale: [
+      { token: 'display', size: '1.875rem', lineHeight: '1.2', weight: '700' },
+      { token: 'h2', size: '1.25rem', lineHeight: '1.3', weight: '600' },
+      { token: 'h3', size: '1rem', lineHeight: '1.4', weight: '600' },
+      { token: 'body', size: '0.9375rem', lineHeight: '1.6', weight: '400' },
+      { token: 'meta', size: '0.75rem', lineHeight: '1.4', weight: '500' },
+    ],
+  },
+  spacing: {
+    xs: '0.25rem',
+    sm: '0.5rem',
+    md: '1rem',
+    lg: '1.5rem',
+    xl: '2rem',
+    xxl: '3rem',
+  },
+  radii: {
+    sm: '6px',
+    md: '10px',
+    lg: '14px',
+    xl: '18px',
+  },
+  breakpoints: {
+    mobileMax: '767px',
+    tablet: '768px',
+    desktopSidebar: '1024px',
+    wideInspector: '1280px',
+  },
+} as const;
