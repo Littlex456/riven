@@ -1,10 +1,8 @@
-import type { Express, Request, Response } from 'express';
+let cachedAppPromise = null;
 
-let cachedAppPromise: Promise<Express> | null = null;
-
-async function loadApiApp(): Promise<Express> {
+async function loadApiApp() {
   if (!cachedAppPromise) {
-    cachedAppPromise = import('../server/app.ts')
+    cachedAppPromise = import('./_server-app.mjs')
       .then((mod) => mod.createApiApp())
       .catch((err) => {
         cachedAppPromise = null;
@@ -14,25 +12,28 @@ async function loadApiApp(): Promise<Express> {
   return cachedAppPromise;
 }
 
-function getSafeErrorMeta(err: unknown): { errorName: string; errorCode?: string } {
+function getSafeErrorMeta(err) {
   if (err && typeof err === 'object') {
-    const rec = err as { name?: unknown; code?: unknown };
+    const rec = err;
     return {
       errorName: typeof rec.name === 'string' ? rec.name : 'Error',
-      errorCode: typeof rec.code === 'string' || typeof rec.code === 'number' ? String(rec.code) : undefined,
+      errorCode:
+        typeof rec.code === 'string' || typeof rec.code === 'number'
+          ? String(rec.code)
+          : undefined,
     };
   }
   return { errorName: 'Error' };
 }
 
-export default async function handler(req: Request, res: Response): Promise<void> {
+export default async function handler(req, res) {
   try {
     const app = await loadApiApp();
-    await new Promise<void>((resolve, reject) => {
+    await new Promise((resolve, reject) => {
       res.once('finish', () => resolve());
       res.once('close', () => resolve());
       res.once('error', (err) => reject(err));
-      app(req, res, (nextErr?: unknown) => {
+      app(req, res, (nextErr) => {
         if (nextErr) reject(nextErr);
         else resolve();
       });

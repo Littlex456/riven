@@ -9,9 +9,10 @@
   "scripts": {
     "dev": "tsx server.ts",
     "start": "node server.ts",
-    "build": "vite build",
+    "build": "vite build && esbuild server/app.ts --bundle --platform=node --format=esm --packages=external --outfile=api/_server-app.mjs",
+    "build:api": "esbuild server/app.ts --bundle --platform=node --format=esm --packages=external --outfile=api/_server-app.mjs",
     "preview": "vite preview",
-    "clean": "rm -rf dist server.js",
+    "clean": "rm -rf dist server.js api/_server-app.mjs",
     "lint": "tsc --noEmit",
     "lint:rules": "eslint firestore.rules"
   },
