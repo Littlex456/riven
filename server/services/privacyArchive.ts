@@ -1,9 +1,13 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
 
-const EXPORT_DIR = path.resolve(process.cwd(), '.riven-exports');
+const IS_SERVERLESS = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+const EXPORT_DIR = IS_SERVERLESS
+  ? path.join(os.tmpdir(), '.riven-exports')
+  : path.resolve(process.cwd(), '.riven-exports');
 const EPHEMERAL_SIGNING_KEY = crypto.randomBytes(32).toString('hex');
 export const EXPORT_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 

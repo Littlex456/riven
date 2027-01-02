@@ -221,9 +221,11 @@ export function OnboardingPage() {
     }
 
     setUsernameStatus({ state: 'checking', message: 'Checking availability...' });
+    let cancelled = false;
     const timer = window.setTimeout(async () => {
       try {
         const res = await checkServerUsername(normalized);
+        if (cancelled) return;
         if (res.available) {
           setUsernameStatus({
             state: 'available',
@@ -237,15 +239,22 @@ export function OnboardingPage() {
             message: res.reason || 'That username is not available.',
           });
         }
-      } catch {
+      } catch (err) {
+        if (cancelled) return;
         setUsernameStatus({
           state: 'unavailable',
-          message: 'Unable to check username availability right now.',
+          message:
+            err instanceof Error && err.message.trim().length > 0
+              ? err.message
+              : 'Unable to check username availability right now.',
         });
       }
     }, 350);
 
-    return () => window.clearTimeout(timer);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
   }, [username, profile]);
 
   if (accountGate === 'loading') {

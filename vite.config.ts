@@ -6,7 +6,7 @@ import {defineConfig} from 'vite';
 
 function loadOptionalAppletConfig(): Record<string, string> | null {
   try {
-    const configPath = path.resolve(__dirname, 'firebase-applet-config.json');
+    const configPath = path.resolve(import.meta.dirname, 'firebase-applet-config.json');
     if (!fs.existsSync(configPath)) return null;
     const raw = fs.readFileSync(configPath, 'utf8');
     const parsed = JSON.parse(raw) as Record<string, unknown>;
@@ -65,8 +65,8 @@ export default defineConfig(() => {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
+          const distDir = path.resolve(import.meta.dirname, 'dist');
+          const srcAssets = path.resolve(import.meta.dirname, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
@@ -76,7 +76,7 @@ export default defineConfig(() => {
     ],
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': path.resolve(import.meta.dirname, '.'),
       },
     },
     server: {
